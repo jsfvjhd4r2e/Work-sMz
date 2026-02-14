@@ -120,7 +120,7 @@
             z-index: 10;
         }
 
-        /* Header dark theme - AGORA COMEÇA DIRETO COM O TEXTO EM INGLÊS */
+        /* Header dark theme */
         .header {
             text-align: center;
             margin-bottom: 60px;
@@ -285,7 +285,60 @@
             font-size: 1.4rem;
         }
 
-        /* REMOVIDO: Botão surprise-btn e special-message */
+        /* BOTÃO DAS ANIMAÇÕES - ESTILO IGUAL AO ORIGINAL */
+        .surprise-btn {
+            background: linear-gradient(45deg, var(--accent-red), var(--deep-red));
+            color: var(--white);
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            margin: 30px auto 0;
+            box-shadow: 
+                0 15px 35px rgba(255, 0, 64, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            animation: btn-pulse 3s ease-in-out infinite;
+            border: 2px solid var(--neon-red);
+            display: inline-block;
+        }
+
+        .surprise-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .surprise-btn:hover::before {
+            left: 100%;
+        }
+
+        .surprise-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 
+                0 25px 50px rgba(255, 0, 64, 0.6),
+                0 0 30px var(--gold);
+        }
+
+        @keyframes btn-pulse {
+            0%, 100% { box-shadow: 0 15px 35px rgba(255, 0, 64, 0.4); }
+            50% { box-shadow: 0 15px 35px rgba(255, 0, 64, 0.6), 0 0 20px var(--gold); }
+        }
+
+        /* Botão container para centralizar */
+        .button-wrapper {
+            text-align: center;
+            margin-top: 30px;
+        }
 
         /* Galeria de fotos - 3 por linha mobile-first */
         .photo-gallery {
@@ -496,6 +549,10 @@
             .love-message .verse {
                 font-size: 1.1rem;
             }
+            .surprise-btn {
+                padding: 15px 30px;
+                font-size: 1rem;
+            }
             .photo-gallery { 
                 grid-template-columns: repeat(3, 1fr);
                 gap: 10px; 
@@ -584,7 +641,7 @@
         </header>
 
         <main class="love-card">
-            <!-- NOVO TEXTO EM INGLÊS - COMEÇO DIRETO -->
+            <!-- TEXTO EM INGLÊS -->
             <div class="love-message">
                 <p>Fivehead 💕,</p>
                 
@@ -592,22 +649,30 @@
                 
                 <p>With you, I feel a deep peace 🕊️, an inner strength 💪🏽, and an endless tenderness 🥰. Your smile lights up my days ☀️, and your heart is a precious treasure 💎 that I thank God for placing close to mine ❤️.</p>
                 
+                <!-- ÚLTIMA FRASE EM VERMELHO -->
                 <p class="verse">I love you sincerely, completely, and without reservation 💖✨.</p>
+                
+                <!-- BOTÃO DAS ANIMAÇÕES - COLOCADO EXATAMENTE AQUI, EMBAIXO DA FRASE VERMELHA -->
+                <div class="button-wrapper">
+                    <button class="surprise-btn" onclick="showSurprise()">
+                        ✨ Uma Surpresa Especial Para Você ✨
+                    </button>
+                </div>
             </div>
         </main>
 
         <section class="photo-gallery">
             <div class="photo-frame">
-                <img src="troca.jpeg" alt="Nossa primeira foto juntos" onerror="this.style.display='none'; this.parentNode.innerHTML='📸<br><small>Foto 1</small>';">
+                <img src="lo.jpeg" alt="Nossa primeira foto juntos" onerror="this.style.display='none'; this.parentNode.innerHTML='📸<br><small>Foto 1</small>';">
             </div>
             <div class="photo-frame">
                 <img src="d2.jpeg" alt="Momento especial" onerror="this.style.display='none'; this.parentNode.innerHTML='💕<br><small>Foto 2</small>';">
             </div>
             <div class="photo-frame">
-                <img src="lo.jpeg" alt="Lembrança querida" onerror="this.style.display='none'; this.parentNode.innerHTML='🌹<br><small>Foto 3</small>';">
+                <img src="j1.jpeg" alt="Lembrança querida" onerror="this.style.display='none'; this.parentNode.innerHTML='🌹<br><small>Foto 3</small>';">
             </div>
             <div class="photo-frame">
-                <img src="j1.jpeg" alt="Nosso amor" onerror="this.style.display='none'; this.parentNode.innerHTML='✨<br><small>Foto 4</small>';">
+                <img src="d1.jpeg" alt="Nosso amor" onerror="this.style.display='none'; this.parentNode.innerHTML='✨<br><small>Foto 4</small>';">
             </div>
             <div class="photo-frame">
                 <img src="j2.jpeg" alt="Momento único" onerror="this.style.display='none'; this.parentNode.innerHTML='💖<br><small>Foto 5</small>';">
@@ -625,27 +690,387 @@
 
     <script>
         // ============================================
-        // CÓDIGO SIMPLIFICADO (SEM ANIMAÇÕES PÓS-CLIQUE)
+        // CÓDIGO COM ANIMAÇÕES (BUQUÊS DE ROSAS E CORAÇÕES)
         // ============================================
 
-        // Cursor personalizado
-        let cursor = document.querySelector('.custom-cursor');
-        
-        document.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX - 10 + 'px';
-            cursor.style.top = e.clientY - 10 + 'px';
+        let particleInterval;
+        let roseInterval;
+        let scatteredRoseInterval;
+        let petalInterval;
+        let heartRoseInterval;
+
+        // ============================================
+        // FUNÇÕES DAS ROSAS 🌹
+        // ============================================
+
+        // 1. BUQUÊ COMPLETO DE ROSAS
+        function createRoseBouquet() {
+            const bouquet = document.createElement('div');
+            bouquet.className = 'rose-bouquet';
+            bouquet.style.position = 'fixed';
+            bouquet.style.pointerEvents = 'none';
+            bouquet.style.zIndex = '9995';
+            bouquet.style.animation = 'floatBouquet 8s ease-in-out forwards';
+            bouquet.style.filter = 'drop-shadow(0 0 15px rgba(255, 105, 180, 0.6))';
             
-            // Criar trilha do cursor
-            if (Math.random() > 0.8) {
-                let trail = document.createElement('div');
-                trail.className = 'cursor-trail';
-                trail.style.left = e.clientX - 3 + 'px';
-                trail.style.top = e.clientY - 3 + 'px';
-                document.body.appendChild(trail);
-                
-                setTimeout(() => trail.remove(), 1000);
+            // Posição aleatória
+            bouquet.style.left = Math.random() * 80 + 10 + '%';
+            bouquet.style.bottom = '-50px';
+            
+            // Escolher tipo de buquê
+            const bouquetType = Math.floor(Math.random() * 5);
+            
+            if (bouquetType === 0) {
+                // Buquê vermelho
+                bouquet.innerHTML = `
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2rem; margin-left:-5px; animation:leafSway 4s ease-in-out infinite alternate;">🌿</span>
+                    <div style="position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#ffd700; font-size:1rem; font-weight:bold; text-shadow:0 0 10px rgba(255,215,0,0.8); white-space:nowrap; background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:30px; border:1px solid #ff69b4; backdrop-filter:blur(5px);">Para você ❤️</div>
+                `;
+            } else if (bouquetType === 1) {
+                // Buquê de rosas coloridas
+                bouquet.innerHTML = `
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="color:#ff69b4; font-size:2.5rem; display:inline-block;">🥀</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2rem; margin-left:-5px; animation:leafSway 4s ease-in-out infinite alternate;">🌿</span>
+                    <span style="display:inline-block; font-size:2rem; margin-left:-5px; animation:leafSway 4s ease-in-out infinite alternate;">🌿</span>
+                    <div style="position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#ffd700; font-size:1rem; font-weight:bold; text-shadow:0 0 10px rgba(255,215,0,0.8); white-space:nowrap; background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:30px; border:1px solid #ff69b4; backdrop-filter:blur(5px);">Meu amor 🌹</div>
+                `;
+            } else if (bouquetType === 2) {
+                // Buquê com coração
+                bouquet.innerHTML = `
+                    <span style="font-size:3rem; display:inline-block;">💝</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2rem; margin-left:-5px; animation:leafSway 4s ease-in-out infinite alternate;">🌿</span>
+                    <div style="position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#ffd700; font-size:1rem; font-weight:bold; text-shadow:0 0 10px rgba(255,215,0,0.8); white-space:nowrap; background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:30px; border:1px solid #ff69b4; backdrop-filter:blur(5px);">Te amo! 💖</div>
+                `;
+            } else if (bouquetType === 3) {
+                // Buquê dourado
+                bouquet.innerHTML = `
+                    <span style="color:#ffd700; font-size:2.5rem; display:inline-block;">🌹</span>
+                    <span style="color:#ffd700; font-size:2.5rem; display:inline-block;">🌹</span>
+                    <span style="color:#ff69b4; font-size:2.5rem; display:inline-block;">🌹</span>
+                    <span style="display:inline-block; font-size:2rem; margin-left:-5px; animation:leafSway 4s ease-in-out infinite alternate;">🌿</span>
+                    <div style="position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#ffd700; font-size:1rem; font-weight:bold; text-shadow:0 0 10px rgba(255,215,0,0.8); white-space:nowrap; background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:30px; border:1px solid #ff69b4; backdrop-filter:blur(5px);">Minha princesa 👑</div>
+                `;
+            } else {
+                // Buquê especial
+                bouquet.innerHTML = `
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="font-size:2.5rem; display:inline-block;">❤️</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="font-size:2.5rem; display:inline-block;">💕</span>
+                    <span style="display:inline-block; font-size:2.5rem; animation:petalGlow 3s ease-in-out infinite alternate;">🌹</span>
+                    <span style="display:inline-block; font-size:2rem; margin-left:-5px; animation:leafSway 4s ease-in-out infinite alternate;">🌿</span>
+                    <div style="position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#ffd700; font-size:1rem; font-weight:bold; text-shadow:0 0 10px rgba(255,215,0,0.8); white-space:nowrap; background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:30px; border:1px solid #ff69b4; backdrop-filter:blur(5px);">COPINE ❤️</div>
+                `;
             }
-        });
+            
+            document.body.appendChild(bouquet);
+            setTimeout(() => bouquet.remove(), 8000);
+        }
+
+        // 2. ROSAS ESPALHADAS PELA TELA
+        function createScatteredRose() {
+            const rose = document.createElement('div');
+            rose.style.position = 'fixed';
+            rose.style.pointerEvents = 'none';
+            rose.style.zIndex = '9994';
+            rose.style.animation = 'floatRose 10s linear infinite';
+            rose.style.filter = 'drop-shadow(0 0 8px rgba(230, 57, 70, 0.7))';
+            
+            const roses = ['🌹', '🥀', '🌹', '🌹', '🌷', '🌸', '🌺'];
+            rose.innerHTML = roses[Math.floor(Math.random() * roses.length)];
+            
+            rose.style.left = Math.random() * 100 + '%';
+            rose.style.animationDelay = Math.random() * 2 + 's';
+            rose.style.animationDuration = (Math.random() * 8 + 6) + 's';
+            rose.style.fontSize = (Math.random() * 1.5 + 1.5) + 'rem';
+            
+            // Cores diferentes
+            if (Math.random() > 0.5) {
+                rose.style.color = '#ff0040';
+            } else {
+                rose.style.color = '#ff69b4';
+            }
+            
+            document.body.appendChild(rose);
+            setTimeout(() => rose.remove(), 12000);
+        }
+
+        // 3. CHUVA DE PÉTALAS
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.style.position = 'fixed';
+            petal.style.pointerEvents = 'none';
+            petal.style.zIndex = '9993';
+            petal.style.animation = 'petalRain 6s linear forwards';
+            petal.style.opacity = '0.8';
+            
+            const petals = ['🌸', '🌼', '🌷', '🌹', '🥀', '🌸'];
+            petal.innerHTML = petals[Math.floor(Math.random() * petals.length)];
+            
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.animationDelay = Math.random() * 3 + 's';
+            petal.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            petal.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+            
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 8000);
+        }
+
+        // 4. CORAÇÃO COM ROSAS
+        function createHeartRose() {
+            const heartRose = document.createElement('div');
+            heartRose.style.position = 'fixed';
+            heartRose.style.pointerEvents = 'none';
+            heartRose.style.zIndex = '9995';
+            heartRose.style.animation = 'heartRoseFloat 7s ease-in-out forwards';
+            heartRose.style.filter = 'drop-shadow(0 0 12px rgba(255, 0, 64, 0.8))';
+            
+            const items = ['💖🌹', '🌹❤️', '💝🌹', '🌹💕', '❤️🌹❤️', '🌹💖🌹'];
+            heartRose.innerHTML = items[Math.floor(Math.random() * items.length)];
+            
+            heartRose.style.left = Math.random() * 90 + 5 + '%';
+            heartRose.style.animationDuration = (Math.random() * 4 + 5) + 's';
+            heartRose.style.fontSize = (Math.random() * 1 + 2) + 'rem';
+            
+            document.body.appendChild(heartRose);
+            setTimeout(() => heartRose.remove(), 7000);
+        }
+
+        // Adicionar CSS para animações das rosas
+        const roseStyles = document.createElement('style');
+        roseStyles.textContent = `
+            @keyframes floatBouquet {
+                0% { transform: translateY(100vh) scale(0.3) rotate(-10deg); opacity: 0; }
+                10% { opacity: 1; }
+                90% { opacity: 1; }
+                100% { transform: translateY(-20vh) scale(0.8) rotate(10deg); opacity: 0; }
+            }
+            @keyframes floatRose {
+                0% { transform: translateY(100vh) rotate(0deg) scale(0.5); opacity: 0; }
+                20% { opacity: 1; transform: translateY(80vh) rotate(45deg) scale(1); }
+                80% { opacity: 1; transform: translateY(20vh) rotate(180deg) scale(1.2); }
+                100% { transform: translateY(-10vh) rotate(360deg) scale(0.8); opacity: 0; }
+            }
+            @keyframes petalRain {
+                0% { transform: translateY(-10vh) rotate(0deg) scale(0.8); opacity: 0; }
+                20% { opacity: 1; transform: translateY(20vh) rotate(45deg) scale(1); }
+                100% { transform: translateY(110vh) rotate(180deg) scale(0.6); opacity: 0; }
+            }
+            @keyframes heartRoseFloat {
+                0% { transform: translateY(100vh) scale(0.2) rotate(-20deg); opacity: 0; }
+                20% { opacity: 1; transform: translateY(70vh) scale(1) rotate(0deg); }
+                80% { opacity: 1; transform: translateY(20vh) scale(1.3) rotate(20deg); }
+                100% { transform: translateY(-20vh) scale(0.6) rotate(40deg); opacity: 0; }
+            }
+            @keyframes petalGlow {
+                0% { filter: drop-shadow(0 0 5px #ff69b4); }
+                100% { filter: drop-shadow(0 0 20px #e63946) drop-shadow(0 0 30px #ffd700); }
+            }
+            @keyframes leafSway {
+                0% { transform: rotate(-5deg); }
+                100% { transform: rotate(15deg); }
+            }
+        `;
+        document.head.appendChild(roseStyles);
+
+        // 5. EXPLOSÃO DE ROSAS (REDUZIDA PARA CELULAR)
+        function createRoseExplosion() {
+            const isMobile = window.innerWidth <= 768;
+            
+            // REDUZIDO: Menos elementos no celular
+            const count = isMobile ? 10 : 20;
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    if (i < 2) {
+                        // Buquês grandes
+                        createRoseBouquet();
+                    } else if (i < 6) {
+                        // Corações com rosas
+                        createHeartRose();
+                    } else {
+                        // Rosas individuais
+                        const rose = document.createElement('div');
+                        rose.style.position = 'fixed';
+                        rose.style.pointerEvents = 'none';
+                        rose.style.zIndex = '9994';
+                        rose.style.animation = 'heartRoseFloat 3s ease-out forwards';
+                        rose.style.filter = 'drop-shadow(0 0 15px rgba(255, 0, 64, 0.8))';
+                        rose.innerHTML = '🌹';
+                        rose.style.left = Math.random() * 100 + '%';
+                        rose.style.top = Math.random() * 100 + '%';
+                        rose.style.fontSize = (Math.random() * 1.5 + 1.5) + 'rem';
+                        rose.style.color = Math.random() > 0.5 ? '#ff0040' : '#ff69b4';
+                        document.body.appendChild(rose);
+                        setTimeout(() => rose.remove(), 3000);
+                    }
+                }, i * 100);
+            }
+        }
+
+        // Função principal da surpresa (REDUZIDA PARA CELULAR)
+        function showSurprise() {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                // 🌹🌹🌹 VERSÃO REDUZIDA PARA CELULAR 🌹🌹🌹
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => createRoseBouquet(), i * 200);
+                }
+                
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => createHeartRose(), i * 150);
+                }
+                
+                for (let i = 0; i < 15; i++) {
+                    setTimeout(() => createScatteredRose(), i * 100);
+                }
+            } else {
+                // DESKTOP - versão completa
+                for (let i = 0; i < 15; i++) {
+                    setTimeout(() => createRoseBouquet(), i * 150);
+                }
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => createHeartRose(), i * 100);
+                }
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => createScatteredRose(), i * 50);
+                }
+            }
+            
+            // Explosão de corações vermelhos (REDUZIDA)
+            createHeartExplosion();
+            
+            // Animação TE AMO (REDUZIDA)
+            createTeAmoAnimation();
+            
+            // Vibração
+            if (navigator.vibrate) {
+                navigator.vibrate(isMobile ? [100, 50, 100] : [200, 100, 200, 100, 300]);
+            }
+            
+            // Criar mais partículas especiais (REDUZIDO)
+            const particleCount = isMobile ? 20 : 50;
+            for (let i = 0; i < particleCount; i++) {
+                setTimeout(() => createParticle(), i * 70);
+            }
+        }
+
+        // Função para animação TE AMO (REDUZIDA)
+        function createTeAmoAnimation() {
+            const isMobile = window.innerWidth <= 768;
+            
+            // Criar múltiplas animações "TE AMO"
+            const teAmoTexts = [
+                'TE AMO ❤️',
+                '💖 TE AMO MUITO 💖',
+                'EU TE AMO!',
+                '❤️ MEU AMOR ❤️'
+            ];
+            
+            // Animação central principal (mantida)
+            const mainTeAmo = document.createElement('div');
+            mainTeAmo.innerHTML = 'TE AMO ❤️';
+            mainTeAmo.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: ${isMobile ? '3rem' : '4rem'};
+                font-weight: bold;
+                background: linear-gradient(45deg, #ff0040, #ffd700, #ff0040);
+                background-size: 200% 200%;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                z-index: 9999;
+                pointer-events: none;
+                animation: te-amo-main 3s ease-out forwards;
+                text-shadow: 0 0 30px rgba(255, 0, 64, 0.8);
+                filter: drop-shadow(0 0 20px rgba(255, 0, 64, 1));
+            `;
+            document.body.appendChild(mainTeAmo);
+            setTimeout(() => mainTeAmo.remove(), 3000);
+
+            // Múltiplos "TE AMO" flutuantes (REDUZIDOS)
+            const floatCount = isMobile ? 3 : 8;
+            for (let i = 0; i < floatCount; i++) {
+                setTimeout(() => {
+                    const teAmo = document.createElement('div');
+                    const randomText = teAmoTexts[Math.floor(Math.random() * teAmoTexts.length)];
+                    teAmo.innerHTML = randomText;
+                    
+                    const startX = Math.random() * window.innerWidth;
+                    const startY = Math.random() * window.innerHeight;
+                    
+                    teAmo.style.cssText = `
+                        position: fixed;
+                        left: ${startX}px;
+                        top: ${startY}px;
+                        font-size: ${Math.random() * 1.5 + 1.5}rem;
+                        font-weight: bold;
+                        color: ${Math.random() > 0.5 ? '#ff0040' : '#ffd700'};
+                        z-index: 9998;
+                        pointer-events: none;
+                        animation: te-amo-float 2.5s ease-out forwards;
+                        text-shadow: 0 0 15px rgba(255, 0, 64, 0.8);
+                        filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6));
+                    `;
+                    document.body.appendChild(teAmo);
+                    setTimeout(() => teAmo.remove(), 2500);
+                }, i * 300);
+            }
+
+            // Chuva de "TE AMO" pequenos (REDUZIDA)
+            const rainCount = isMobile ? 5 : 15;
+            for (let i = 0; i < rainCount; i++) {
+                setTimeout(() => {
+                    const miniTeAmo = document.createElement('div');
+                    miniTeAmo.innerHTML = '💖 TE AMO';
+                    miniTeAmo.style.cssText = `
+                        position: fixed;
+                        left: ${Math.random() * 100}%;
+                        top: -50px;
+                        font-size: 1rem;
+                        color: #ff0040;
+                        z-index: 9997;
+                        pointer-events: none;
+                        animation: te-amo-rain ${Math.random() * 2 + 2}s linear forwards;
+                        text-shadow: 0 0 10px rgba(255, 0, 64, 0.6);
+                    `;
+                    document.body.appendChild(miniTeAmo);
+                    setTimeout(() => miniTeAmo.remove(), 4000);
+                }, i * 200);
+            }
+        }
+
+        // Explosão de corações vermelhos (REDUZIDA)
+        function createHeartExplosion() {
+            const hearts = ['❤️', '💖', '💕'];
+            const isMobile = window.innerWidth <= 768;
+            const count = isMobile ? 10 : 20;
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-explosion';
+                    heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = Math.random() * window.innerWidth + 'px';
+                    heart.style.top = Math.random() * window.innerHeight + 'px';
+                    heart.style.color = Math.random() > 0.5 ? '#ff0040' : '#ffd700';
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 1500);
+                }, i * 70);
+            }
+        }
 
         // Partículas vermelhas
         function createParticle() {
@@ -667,11 +1092,74 @@
             setTimeout(() => particle.remove(), 10000);
         }
 
-        // Criar partículas continuamente (reduzido para celular)
-        const isMobile = window.innerWidth <= 768;
-        setInterval(createParticle, isMobile ? 600 : 300);
+        // Easter egg: triplo clique (REDUZIDO)
+        let clickCount = 0;
+        let clickTimer;
+        
+        document.addEventListener('click', (e) => {
+            clickCount++;
+            clearTimeout(clickTimer);
+            
+            if (clickCount === 3) {
+                // Ativação do modo ultra dark
+                document.body.style.filter = 'hue-rotate(30deg) saturate(1.8) brightness(1.2)';
+                createHeartExplosion();
+                
+                // Criar texto flutuante
+                const text = document.createElement('div');
+                text.innerHTML = '🔥 MODO DARK ULTRA ATIVADO! 🔥';
+                text.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    font-size: ${window.innerWidth <= 768 ? '2rem' : '3rem'};
+                    font-weight: bold;
+                    background: linear-gradient(45deg, #ff0040, #ffd700);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                    z-index: 9999;
+                    pointer-events: none;
+                    animation: ultra-text 2.5s ease-out forwards;
+                    text-shadow: 0 0 20px rgba(255, 0, 64, 0.8);
+                `;
+                document.body.appendChild(text);
+                
+                setTimeout(() => {
+                    text.remove();
+                    document.body.style.filter = '';
+                }, 2500);
+                
+                clickCount = 0;
+            } else {
+                clickTimer = setTimeout(() => {
+                    clickCount = 0;
+                }, 1000);
+            }
+            
+            // Efeito de clique vermelho
+            const ripple = document.createElement('div');
+            ripple.style.cssText = `
+                position: fixed;
+                left: ${e.clientX - 25}px;
+                top: ${e.clientY - 25}px;
+                width: 50px;
+                height: 50px;
+                border: 2px solid #ff0040;
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 9999;
+                animation: ripple-effect 0.8s ease-out forwards;
+                box-shadow: 0 0 20px rgba(255, 0, 64, 0.6);
+            `;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+        });
 
         // Efeito parallax 3D no mouse (desativado em mobile)
+        const isMobile = window.innerWidth <= 768;
+        
         if (!isMobile) {
             document.addEventListener('mousemove', (e) => {
                 const cards = document.querySelectorAll('.love-card, .photo-frame');
@@ -686,6 +1174,17 @@
                     card.style.transform = `translate3d(${x}px, ${y}px, 0)`;
                 });
             });
+            
+            let cursor = document.querySelector('.custom-cursor');
+            document.addEventListener('mousemove', (e) => {
+                if (cursor) {
+                    cursor.style.left = e.clientX - 10 + 'px';
+                    cursor.style.top = e.clientY - 10 + 'px';
+                }
+            });
+        } else {
+            // Esconder cursor no mobile
+            document.querySelector('.custom-cursor').style.display = 'none';
         }
 
         // Efeito de scroll suave (otimizado)
@@ -693,44 +1192,128 @@
             const scrolled = window.pageYOffset;
             const rate = scrolled * -0.3;
             
-            document.querySelector('.wave-bg').style.transform = `translateY(${rate}px) scale(1.1)`;
+            const waveBg = document.querySelector('.wave-bg');
+            if (waveBg) {
+                waveBg.style.transform = `translateY(${rate}px) scale(1.1)`;
+            }
         });
-
-        // Observador de interseção para animações
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-in');
-                }
-            });
-        }, observerOptions);
 
         // Inicialização quando a página carrega
         document.addEventListener('DOMContentLoaded', () => {
-            // Observar elementos para animação
+            
+            // Partículas
+            const particleCount = isMobile ? 8 : 15;
+            for (let i = 0; i < particleCount; i++) {
+                setTimeout(() => createParticle(), i * 200);
+            }
+            
+            // Iniciar intervals para rosas constantes
+            // Buquês a cada 5 segundos
+            roseInterval = setInterval(() => {
+                createRoseBouquet();
+                if (!isMobile) {
+                    setTimeout(() => createRoseBouquet(), 500);
+                }
+            }, 5000);
+            
+            // Rosas espalhadas a cada 2 segundos
+            scatteredRoseInterval = setInterval(() => {
+                createScatteredRose();
+                if (Math.random() > 0.5) createScatteredRose();
+            }, 2000);
+            
+            // Pétalas a cada 3 segundos
+            petalInterval = setInterval(() => {
+                createPetal();
+                createPetal();
+            }, 3000);
+            
+            // Corações com rosas a cada 4 segundos
+            heartRoseInterval = setInterval(() => {
+                createHeartRose();
+                setTimeout(() => createHeartRose(), 500);
+            }, 4000);
+            
+            // Observador de animação
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
             const elements = document.querySelectorAll('.photo-frame');
             elements.forEach(el => observer.observe(el));
             
-            // Criar partículas iniciais (menos no celular)
-            const particleCount = isMobile ? 8 : 15;
-            for (let i = 0; i < particleCount; i++) {
-                setTimeout(() => createParticle(), i * 300);
-            }
-            
-            // Efeito de entrada suave
+            // Efeito de entrada
             document.body.style.opacity = '0';
             setTimeout(() => {
-                document.body.style.transition = 'opacity 1s ease';
+                document.body.style.transition = 'opacity 0.5s ease';
                 document.body.style.opacity = '1';
             }, 100);
         });
 
-        console.log('💖 Site de Amor carregado com sucesso! Texto em inglês ativado! 📱✨');
+        // Cleanup
+        window.addEventListener('beforeunload', () => {
+            clearInterval(roseInterval);
+            clearInterval(scatteredRoseInterval);
+            clearInterval(petalInterval);
+            clearInterval(heartRoseInterval);
+        });
+
+        // Adicionar CSS para animações extras
+        const extraStyles = document.createElement('style');
+        extraStyles.textContent = `
+            @keyframes ultra-text {
+                0% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+                50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(180deg); }
+                100% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(360deg); }
+            }
+            @keyframes ripple-effect {
+                0% { transform: scale(0); opacity: 1; }
+                100% { transform: scale(4); opacity: 0; }
+            }
+            @keyframes te-amo-main {
+                0% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); background-position: 0% 50%; }
+                20% { opacity: 1; transform: translate(-50%, -50%) scale(1.5) rotate(5deg); background-position: 100% 50%; }
+                40% { transform: translate(-50%, -50%) scale(1.2) rotate(-3deg); background-position: 0% 50%; }
+                60% { transform: translate(-50%, -50%) scale(1.3) rotate(2deg); background-position: 100% 50%; }
+                80% { transform: translate(-50%, -50%) scale(1.1) rotate(0deg); background-position: 0% 50%; }
+                100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); background-position: 100% 50%; }
+            }
+            @keyframes te-amo-float {
+                0% { opacity: 0; transform: scale(0) rotate(0deg); }
+                20% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+                50% { opacity: 1; transform: scale(1) rotate(-5deg) translateY(-20px); }
+                80% { opacity: 1; transform: scale(1.1) rotate(5deg) translateY(-40px); }
+                100% { opacity: 0; transform: scale(0.5) rotate(0deg) translateY(-60px); }
+            }
+            @keyframes te-amo-rain {
+                0% { opacity: 0; transform: translateY(-50px) rotate(0deg) scale(0.8); }
+                10% { opacity: 1; transform: translateY(0px) rotate(10deg) scale(1); }
+                90% { opacity: 1; transform: translateY(calc(100vh - 100px)) rotate(-10deg) scale(0.9); }
+                100% { opacity: 0; transform: translateY(100vh) rotate(0deg) scale(0.5); }
+            }
+            .heart-explosion {
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+                font-size: 2rem;
+                animation: heart-explode 2s ease-out forwards;
+            }
+            @keyframes heart-explode {
+                0% { transform: scale(0) rotate(0deg); opacity: 1; }
+                50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+                100% { transform: scale(0.5) rotate(360deg); opacity: 0; }
+            }
+            .animate-in {
+                animation: slideUp 0.8s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(extraStyles);
+
+        console.log('🌹🌹🌹 Site com BUQUÊS DE ROSAS ativado! Botão abaixo da frase vermelha! 🌹🌹🌹');
     </script>
 </body>
 </html>
